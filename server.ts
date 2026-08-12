@@ -30,20 +30,73 @@ const getGeminiClient = () => {
 // Local FAQ search function as robust fallback
 function findBestFAQMatch(query: string) {
   const q = query.toLowerCase().trim();
-  
+
+  // Explicit Intent Routing
+  if (q.includes("emergency") || q.includes("urgent") || q.includes("after hours") || q.includes("critical") || q.includes("what should i do")) {
+    if (q.includes("emergency") || q.includes("after hours") || q.includes("urgent") || q.includes("critical")) {
+      const faq = FAQ_DATABASE.find(f => f.id === 7);
+      if (faq) return faq.answer;
+    }
+  }
+
+  if (q.includes("bird") || q.includes("exotic") || q.includes("reptile") || q.includes("pocket pet")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 2);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("book") || q.includes("appointment") || q.includes("schedule") || q.includes("consultation") || q.includes("reserve")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 3);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("hour") || q.includes("opening") || q.includes("open") || q.includes("saturday") || q.includes("sunday") || q.includes("weekend")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 4);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("where") || q.includes("located") || q.includes("address") || q.includes("location") || q.includes("find us") || q.includes("map") || q.includes("grange")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 5);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("surgical") || q.includes("surgery") || q.includes("desex") || q.includes("spay") || q.includes("neuter") || q.includes("orthopaedic")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 18 || f.id === 17);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("house call") || q.includes("home visit") || q.includes("mobile")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 8);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("vet") || q.includes("doctor") || q.includes("paul") || q.includes("leanne") || q.includes("tina") || q.includes("who works") || q.includes("staff") || q.includes("team")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 9);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("suburb") || q.includes("wilston") || q.includes("windsor") || q.includes("newmarket") || q.includes("kedron") || q.includes("stafford") || q.includes("lutwyche")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 6);
+    if (faq) return faq.answer;
+  }
+
   let bestMatch = null;
   let highestScore = 0;
 
   for (const faq of FAQ_DATABASE) {
     let score = 0;
-    
-    // Check direct question match
-    if (q.includes(faq.question.toLowerCase())) score += 10;
-    
-    // Check keywords
+    const faqQ = faq.question.toLowerCase();
+
+    if (q.includes(faqQ) || faqQ.includes(q)) {
+      score += 20;
+    }
+
     for (const kw of faq.keywords) {
-      if (q.includes(kw.toLowerCase())) {
-        score += 2;
+      const kwLower = kw.toLowerCase();
+      // Match full word to avoid substring noise
+      if (kwLower.length > 3 && q.includes(kwLower)) {
+        score += 5;
+      } else if (q.split(/\s+/).includes(kwLower)) {
+        score += 5;
       }
     }
 
@@ -53,8 +106,7 @@ function findBestFAQMatch(query: string) {
     }
   }
 
-  // Require minimum match threshold
-  if (highestScore >= 2 && bestMatch) {
+  if (highestScore >= 5 && bestMatch) {
     return bestMatch.answer;
   }
 
@@ -116,7 +168,7 @@ app.post("/api/chat", async (req, res) => {
       ];
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: "gemini-2.5-flash",
         contents,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
