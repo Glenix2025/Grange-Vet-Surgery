@@ -21,12 +21,152 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChatMessage } from '../types';
-import { CLINIC_INFO, SUGGESTED_PROMPTS } from '../data/knowledgeBase';
+import { CLINIC_INFO, SUGGESTED_PROMPTS, FAQ_DATABASE } from '../data/knowledgeBase';
 
 interface ChatWindowProps {
   initialQuestion?: string;
   onOpenFAQModal: () => void;
   onOpenEmergencyModal: () => void;
+}
+
+// Client-side knowledge base search engine for static hosting (e.g. GitHub Pages)
+function findBestClientFAQMatch(query: string): string {
+  const q = query.toLowerCase().trim();
+
+  // 1. Direct intent matching for quick topic questions & common user prompts
+  if (q.includes("bird") || q.includes("exotic") || q.includes("reptile") || q.includes("pocket pet")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 2 || f.question.toLowerCase().includes("birds"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("book") || q.includes("appointment") || q.includes("schedule") || q.includes("consultation") || q.includes("reserve")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 3 || f.question.toLowerCase().includes("book"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("hour") || q.includes("opening") || q.includes("open") || q.includes("when are you open") || q.includes("saturday") || q.includes("weekend") || q.includes("sunday")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 4 || f.question.toLowerCase().includes("hours"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("where") || q.includes("located") || q.includes("address") || q.includes("location") || q.includes("find us") || q.includes("map") || q.includes("grange")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 5 || f.question.toLowerCase().includes("located"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("emergency") || q.includes("urgent") || q.includes("after hours") || q.includes("critical")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 7 || f.question.toLowerCase().includes("emergency"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("surgical") || q.includes("surgery") || q.includes("desex") || q.includes("spay") || q.includes("neuter") || q.includes("orthopaedic")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 18 || f.question.toLowerCase().includes("surgical"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("house call") || q.includes("home visit") || q.includes("mobile")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 8 || f.question.toLowerCase().includes("house calls"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("vet") || q.includes("doctor") || q.includes("paul") || q.includes("leanne") || q.includes("tina") || q.includes("who works") || q.includes("staff") || q.includes("team")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 9 || f.question.toLowerCase().includes("vets"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("suburb") || q.includes("wilston") || q.includes("windsor") || q.includes("newmarket") || q.includes("kedron") || q.includes("stafford") || q.includes("lutwyche")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 6 || f.question.toLowerCase().includes("suburbs"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("vaccin") || q.includes("shot") || q.includes("booster")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 11 || f.question.toLowerCase().includes("vaccination"));
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("flea") || q.includes("tick") || q.includes("paralysis")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 12);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("worm") || q.includes("heartworm")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 13);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("microchip") || q.includes("chip")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 14);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("dent") || q.includes("teeth") || q.includes("clean")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 15);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("x-ray") || q.includes("xray") || q.includes("radiograph")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 16);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("groom") || q.includes("wash") || q.includes("nail") || q.includes("claw")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 19);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("board") || q.includes("diet") || q.includes("food") || q.includes("behavior") || q.includes("behaviour") || q.includes("nutrition")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 20);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("insur")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 21);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("pay") || q.includes("cost") || q.includes("price") || q.includes("card") || q.includes("eftpos")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 22);
+    if (faq) return faq.answer;
+  }
+
+  if (q.includes("service") || q.includes("what do you do") || q.includes("offer")) {
+    const faq = FAQ_DATABASE.find(f => f.id === 1);
+    if (faq) return faq.answer;
+  }
+
+  // 2. Score-based keyword search across all 23 FAQs in knowledge base
+  let bestMatch = null;
+  let highestScore = 0;
+
+  for (const faq of FAQ_DATABASE) {
+    let score = 0;
+    const faqQ = faq.question.toLowerCase();
+
+    if (q.includes(faqQ) || faqQ.includes(q)) {
+      score += 15;
+    }
+
+    for (const kw of faq.keywords) {
+      if (q.includes(kw.toLowerCase())) {
+        score += 3;
+      }
+    }
+
+    if (q.includes(faq.category.toLowerCase())) {
+      score += 2;
+    }
+
+    if (score > highestScore) {
+      highestScore = score;
+      bestMatch = faq;
+    }
+  }
+
+  if (highestScore >= 2 && bestMatch) {
+    return bestMatch.answer;
+  }
+
+  return "Thank you for reaching out to Grange Veterinary Surgery! For specific information regarding your pet's needs, please call us directly on 07 3856 2333 or email info@grangevet.com.au.";
 }
 
 export const ChatWindow: React.FC<ChatWindowProps> = ({ 
@@ -192,12 +332,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
-      console.error("Chat error:", error);
+      console.log("Static host mode: querying client-side knowledge base:", error);
+      const clientAnswer = findBestClientFAQMatch(query);
       
       const errorMessage: ChatMessage = {
-        id: `assistant-error-${Date.now()}`,
+        id: `assistant-faq-${Date.now()}`,
         role: 'assistant',
-        content: `Thank you for reaching out to Grange Veterinary Surgery! For immediate assistance, please call us on 07 3856 2333 or email info@grangevet.com.au.`,
+        content: clientAnswer,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isFallback: true
       };
