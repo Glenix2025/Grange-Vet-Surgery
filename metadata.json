@@ -1,0 +1,6 @@
+{
+  "name": "Grange Veterinary Surgery Chatbot",
+  "description": "Interactive AI front-desk assistant and FAQ chatbot for Grange Veterinary Surgery in Brisbane, Australia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
